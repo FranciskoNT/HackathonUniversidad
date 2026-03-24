@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Cherry Enterprise | Confiabilidad de primera impresión </title>
+    <style>
+
+/* Arquitectura visual */
+        :root {
+            --primary-blue: #004085;
+            --secondary-blue: #0056b3;
+            --dark-navy: #001d3d;
+            --bg-body: #f8f9fa;
+            --bg-panel: #ffffff;
+            --bg-sidebar: #f1f3f5;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --border-heavy: #212529;
+            --success-green: #198754;
+            --danger-red: #dc3545;
+            --input-bg: #ffffff;
+        }
+
+/* Modo oscuro */
+        .dark-mode {
+            --bg-body: #0b0c10;
+            --bg-panel: #1a1b1e;
+            --bg-sidebar: #121316;
+            --text-main: #e9ecef;
+            --text-muted: #adb5bd;
+            --border-color: #2c2e33;
+            --border-heavy: #ffffff;
+            --primary-blue: #0056b3;
+            --input-bg: #25262b;
+        }
+
+/* Estructura */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            border-radius: 0 !important; 
+            transition: background 0.25s ease, color 0.2s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+            overflow-x: hidden;
+        }
+
+/* Contenedor principal */
+        .master-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-panel);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.2);
+        }
+
+/* Encabezado */
+        .site-header {
+            background: #000000;
+            color: #ffffff;
+            padding: 45px 0;
+            text-align: center;
+            border-bottom: 5px solid var(--primary-blue);
+        }
+        .site-header h1 {
+            font-size: 42px;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            font-weight: 200;
+            margin-bottom: 8px;
+        }
+        .site-header p {
+            font-size: 14px;
+            letter-spacing: 5px;
+            color: var(--secondary-blue);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+/* Navegación */
+        .main-nav {
+            background: #111111;
+            display: flex;
+            height: 50px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #333;
+        }
+        .main-nav button {
+            background: transparent;
+            border: none;
+            border-right: 1px solid #222;
+            color: #999;
+            padding: 0 25px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .main-nav button:hover {
+            background: var(--primary-blue);
+            color: #fff;
+        }
+        .main-nav button.nav-active {
+            background: var(--secondary-blue);
+            color: #fff;
+            border-bottom: 3px solid #fff;
+        }
+        .cart-status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            padding-right: 20px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff;
+        }
+        .badge {
+            background: var(--secondary-blue);
+            padding: 3px 8px;
+            margin-left: 10px;
+        }
+
+/* Interfaz principal */
+        .layout-main { display: flex; flex: 1; }
+        
+        .sidebar {
+            width: 230px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            padding: 25px;
+        }
+        .sidebar h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+        .sidebar p { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.6; }
+
+        .content-area { flex: 1; padding: 40px; }
+
+/* Vistas */
+        .view-frame { display: none; }
+        .view-frame.active { display: block; animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Productos */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-heavy);
+            margin-bottom: 30px;
+            padding-bottom: 12px;
+        }
+        .section-title h2 { font-size: 20px; text-transform: uppercase; letter-spacing: 3px; }
+
+        .p-grid { display: grid; gap: 20px; }
+        .grid-5x3 { grid-template-columns: repeat(5, 1fr); }
+        .grid-5x6 { grid-template-columns: repeat(5, 1fr); }
+
+        .product-card {
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .product-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .product-card img {
+            width: 100%;
+            height: 130px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+        .product-card h5 {
+            font-size: 12px;
+            height: 34px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .product-card .price {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--primary-blue);
+        }
+
+/* Formularios e interfaz */
+        .auth-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .panel-box {
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            background: var(--bg-panel);
+        }
+        
+        label { display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 6px; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        input:focus { border-color: var(--secondary-blue); outline: none; }
+
+        .btn-core {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-blue);
+            color: #fff;
+            border: none;
+            text-transform: uppercase;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .btn-core:hover { background: var(--dark-navy); }
+        .btn-danger { background: var(--danger-red); }
+
+/* Estilo de tabla */
+        .enterprise-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .enterprise-table th {
+            background: var(--dark-navy);
+            color: #fff;
+            padding: 15px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .enterprise-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-panel);
+        }
+
+/* Modales */
+        .modal-mask {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-body {
+            background: var(--bg-panel);
+            width: 750px;
+            padding: 40px;
+            border: 4px solid var(--primary-blue);
+            position: relative;
+        }
+        .close-trigger { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: var(--text-muted); }
+
+/* Tabuladores de pago */
+        .pay-nav { display: flex; border: 1px solid var(--border-color); margin-bottom: 25px; }
+        .pay-nav-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--bg-sidebar);
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .pay-nav-item.active { background: var(--primary-blue); color: #fff; }
+
+        .captcha-display {
+            background: #000;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 10px;
+            margin-bottom: 15px;
+        }
+
+        .error-msg { color: var(--danger-red); font-size: 10px; font-weight: bold; margin-top: -15px; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="master-wrapper">
+    <header class="site-header">
+        <h1>Tienda Cherry</h1>
+        <p>Confiabilidad de primera impresión</p>
+    </header>
+
+    <nav class="main-nav">
+        <button id="btn-hot" class="nav-active" onclick="navigate('v-hot')">Productos Destacados</button>
+        <button id="btn-cat" onclick="navigate('v-cat')">Catálogo 5x6</button>
+        <button id="btn-acc" onclick="navigate('v-acc')">Mi Cuenta</button>
+        <button id="btn-help" onclick="navigate('v-help')">Ayuda y Soporte</button>
+        
+        <div class="cart-status">
+            SISTEMA CARRITO: <span id="cart-lbl" class="badge">0</span>
+            <button onclick="toggleDark()" style="background:transparent; border:none; color:white; margin-left:20px; cursor:pointer; font-size:18px;">🌓</button>
+        </div>
+    </nav>
+
+    <div class="layout-main">
+        <aside class="sidebar">
+            <h4>Seguridad Activa</h4>
+            <p>CherryShield v8.0 Protegiendo su sesión.</p>
+            <p>Certificación SSL Bancaria 256-bit.</p>
+            <hr style="margin:20px 0; border:none; border-top:1px solid var(--border-color);">
+            <h4>Usuario</h4>
+            <p id="usr-status">Invitado (Modo Lectura)</p>
+        </aside>
+
+        <main class="content-area">
+            
+            <section id="v-hot" class="view-frame active">
+                <div class="section-title"><h2>🔥 Selección Premium</h2></div>
+                <div id="grid-hot" class="p-grid grid-5x3"></div>
+            </section>
+
+            <section id="v-cat" class="view-frame">
+                <div class="section-title">
+                    <h2>📂 Directorio Global</h2>
+                    <select id="cat-selector" onchange="drawCatalog()" style="width:250px; margin-bottom:0;">
+                        <option value="Laptop">Laptops & Estaciones</option>
+                        <option value="Phone">Smartphones Elite</option>
+                        <option value="Audio">Audio Profesional</option>
+                        <option value="Watch">Gadgets & Relojes</option>
+                        <option value="Home">Hogar Inteligente</option>
+                        <option value="Accessory">Accesorios TI</option>
+                    </select>
+                </div>
+                <div id="grid-cat" class="p-grid grid-5x6"></div>
+            </section>
+
+            <section id="v-acc" class="view-frame">
+                <div id="auth-ui" class="auth-container">
+                    <div class="panel-box">
+                        <h3>Acceso Corporativo</h3>
+                        <br>
+                        <label>ID de Usuario / Email</label>
+                        <input type="text" id="in-user">
+                        <label>Contraseña de Acceso</label>
+                        <input type="password" id="in-pass">
+                        <button class="btn-core" onclick="execLogin()">Entrar al Portal</button>
+                    </div>
+
+                    <div class="panel-box">
+                        <h3>Crear Perfil Cherry</h3>
+                        <br>
+                        <label>Nombre Completo</label>
+                        <input type="text" id="re-user">
+                        <label>Contraseña (Mínimo 8 caracteres)</label>
+                        <input type="password" id="re-pass">
+                        <label>Email Corporativo</label>
+                        <input type="text" id="re-mail">
+                        <label>Código Postal (5 Dígitos)</label>
+                        <input type="text" id="re-zip" maxlength="5" oninput="this.value=this.value.replace(/\D/g,'')">
+                        <label>Rol de Usuario</label>
+                        <select id="re-role">
+                            <option value="Comprador">Comprador Individual</option>
+                            <option value="Vendedor">Vendedor Certificado</option>
+                        </select>
+                        <div id="cap-box-reg" class="captcha-display">CODE</div>
+                        <input type="text" id="re-cap" placeholder="Copie el código superior">
+                        <button class="btn-core" onclick="execRegister()">Validar y Registrar</button>
+                    </div>
+                </div>
+
+                <div id="dash-ui" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-sidebar); padding:25px; border:1px solid var(--border-color);">
+                        <div>
+                            <h2 id="welcome-text">Bienvenido, Usuario</h2>
+                            <p id="role-text" style="color:var(--secondary-blue); font-weight:bold;"></p>
+                        </div>
+                        <div style="display:flex; gap:15px;">
+                            <button class="btn-core" style="width:140px;" onclick="execLogout()">Cerrar Sesión</button>
+                            <button class="btn-core btn-danger" style="width:140px;" onclick="openDelMod()">Eliminar Perfil</button>
+                        </div>
+                    </div>
+
+                    <div id="buyer-dash" style="margin-top:40px; display:none;">
+                        <h3>🛒 Carrito de Adquisición</h3>
+                        <table class="enterprise-table">
+                            <thead>
+                                <tr>
+                                    <th>Concepto</th>
+                                    <th>Unidades</th>
+                                    <th>Subtotal</th>
+                                    <th>Gestión</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-rows"></tbody>
+                        </table>
+                        <div style="text-align:right; margin-top:30px;">
+                            <h1 id="total-lbl" style="font-size:45px; font-weight:200;">$0.00</h1>
+                            <button class="btn-core" style="width:320px; font-size:16px;" onclick="openPayFlow()">Proceder al Pago Seguro</button>
+                        </div>
+                    </div>
+
+                    <div id="seller-dash" style="margin-top:40px; display:none;">
+                        <h3>📊 Consola de Vendedor</h3>
+                        <div class="auth-container">
+                            <div class="panel-box" style="text-align:center;">
+                                <h4>Balance de Ventas</h4>
+                                <h1 style="color:var(--success-green); font-size:50px; margin:15px 0;">$0.00</h1>
+                                <button class="btn-core" style="background:#444;">Solicitar Retiro</button>
+                            </div>
+                            <div class="panel-box">
+                                <h4>Publicar Nuevo Producto</h4>
+                                <input type="text" placeholder="Nombre del Producto">
+                                <input type="number" placeholder="Precio Base ($)">
+                                <button class="btn-core">Subir a Catálogo</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="v-help" class="view-frame">
+                <div class="section-title"><h2>🛠 Soporte Cherry</h2></div>
+                <div class="panel-box" style="line-height:2.2;">
+                    <p><b>Central Telefónica:</b> +52 55 8000 9900</p>
+                    <p><b>Correo de Enlace:</b> enterprise.support@cherry-corp.com</p>
+                    <p><b>Sede Central:</b> Edificio Cherry, Distrito Tecnológico, MX.</p>
+                    <hr style="margin:20px 0; border-color:var(--border-color);">
+                    <p><i>Nuestro sistema de tickets procesa cada solicitud bajo el protocolo CherryShield™ para garantizar la integridad de sus datos.</i></p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<div id="m-detail" class="modal-mask">
+    <div class="modal-body">
+        <span class="close-trigger" onclick="closeModal('m-detail')">&times;</span>
+        <div style="display:flex; gap:35px;">
+            <img id="md-img" src="" style="width:320px; height:320px; object-fit:contain; border:1px solid var(--border-color); padding:10px; background:#fff;">
+            <div style="flex:1;">
+                <h2 id="md-title" style="text-transform:uppercase;">Cargando...</h2>
+                <p id="md-desc" style="color:var(--text-muted); margin:15px 0; font-size:13px;"></p>
+                <h4 id="md-stock" style="color:var(--danger-red)">Stock Disponible: 0</h4>
+                <h1 id="md-price" style="font-size:42px; color:var(--primary-blue); margin:20px 0;">$0.00</h1>
+                <hr style="margin-bottom:20px; border-color:var(--border-color);">
+                <label>Unidades a Solicitar:</label>
+                <input type="number" id="md-qty" value="1" min="1" style="width:100px;">
+                <button class="btn-core" onclick="execAddToCart()">Añadir al Carrito</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="m-pay" class="modal-mask">
+    <div class="modal-body" style="width:500px;">
+        <span class="close-trigger" onclick="closeModal('m-pay')">&times;</span>
+        <h3 style="text-align:center; margin-bottom:25px;">Pasarela de Pago CherryShield</h3>
+        
+        <div class="pay-nav">
+            <div id="tab-card" class="pay-nav-item active" onclick="setPayMethod('card')">TARJETA</div>
+            <div id="tab-pp" class="pay-nav-item" onclick="setPayMethod('pp')">PAYPAL</div>
+            <div id="tab-crypto" class="pay-nav-item" onclick="setPayMethod('crypto')">WALLET CRYPTO</div>
+        </div>
+
+        <div id="pay-f-card">
+            <label>Número de Tarjeta (16 Dígitos)</label>
+            <input type="text" id="pc-num" maxlength="16" placeholder="XXXX XXXX XXXX XXXX" oninput="this.value=this.value.replace(/\D/g,'')">
+            <div id="err-card-num" class="error-msg">Número inválido. Se requieren 16 dígitos.</div>
+            
+            <div style="display:flex; gap:15px;">
+                <div style="flex:1;">
+                    <label>MM/YY</label>
+                    <input type="text" id="pc-exp" maxlength="5" placeholder="08/27" oninput="formatExpiry(this)">
+                </div>
+                <div style="flex:1;">
+                    <label>CVV</label>
+                    <input type="text" id="pc-cvv" maxlength="3" placeholder="123" oninput="this.value=this.value.replace(/\D/g,'')">
+                </div>
+            </div>
+            <div id="err-card-data" class="error-msg">Revise fecha (MM/YY) y CVV (3 dígitos).</div>
+        </div>
+
+        <div id="pay-f-pp" style="display:none;">
+            <label>Usuario PayPal (Correo)</label>
+            <input type="text" id="pp-user" placeholder="ejemplo@proveedor.com">
+            <label>Contraseña PayPal</label>
+            <input type="password" id="pp-pass">
+            <div id="err-pp" class="error-msg">Introduzca correo válido y contraseña.</div>
+        </div>
+
+        <div id="pay-f-crypto" style="display:none;">
+            <label>Blockchain de Destino</label>
+            <select id="cry-net">
+                <option>Bitcoin (BTC)</option>
+                <option>Ethereum (ETH / ERC-20)</option>
+                <option>Solana (SOL)</option>
+                <option>Polygon (MATIC)</option>
+            </select>
+            <label>Su Wallet ID (Editable)</label>
+            <input type="text" id="cry-wallet" placeholder="0x... o Dirección de Billetera">
+            <label>Hash de Verificación (TXID)</label>
+            <input type="text" id="cry-tx" placeholder="Código de transacción en red">
+            <div id="err-crypto" class="error-msg">Se requiere Wallet ID y Hash de transacción.</div>
+        </div>
+
+        <button class="btn-core" style="margin-top:20px; height:60px; font-size:16px;" onclick="validateAndPay()">Efectuar Transacción</button>
+    </div>
+</div>
+
+<div id="m-del" class="modal-mask">
+    <div class="modal-body" style="width:400px; text-align:center;">
+        <h2 style="color:var(--danger-red);">¡Atención!</h2>
+        <p>¿Realmente desea eliminar su perfil corporativo de Cherry Enterprise?</p>
+        <br>
+        <label>Confirme su Contraseña</label>
+        <input type="password" id="del-pass">
+        <div id="cap-box-del" class="captcha-display" style="color:#000; background:#eee;">CODE</div>
+        <input type="text" id="del-cap" placeholder="Código de Seguridad">
+        <button class="btn-core btn-danger" onclick="execDeleteAccount()">Confirmar Destrucción</button>
+        <button class="btn-core" style="background:#888; margin-top:10px;" onclick="closeModal('m-del')">Cancelar</button>
+    </div>
+</div>
+
+<script>
+// Datos de productos
+    const productDB = [
+// Laptop
+        { id:101, cat:'Laptop', name:"Dell XPS 15 9530", desc:"Intel Core i9, 32GB RAM, 1TB SSD, RTX 4070. Pantalla OLED 3.5K.", price:2499, stock:5, img:"https://m.media-amazon.com/images/I/81S-yXzvFPL.jpg" },
+        { id:102, cat:'Laptop', name:"MacBook Pro M3 Max", desc:"Apple M3 Max chip, 14-core CPU, 30-core GPU, 36GB Unified Memory.", price:3299, stock:3, img:"https://p.turbosquid.com/ts-thumb/Sm/suHrEk/Xy/preview0000/png/1700307881/600x600/fit_q87/b81f4019dab2a3820514ebdb80d4935cf5eaa3e9/preview0000.jpg" },
+        { id:103, cat:'Laptop', name:"Razer Blade 16", desc:"QHD+ 240Hz, Intel i9, RTX 4080. Diseño en aluminio premium.", price:3599, stock:2, img:"https://m.media-amazon.com/images/I/71f5Eu5lJSL._AC_SL1500_.jpg" },
+        
+// Phone
+        { id:201, cat:'Phone', name:"iPhone 15 Pro Max", desc:"Titanio natural, Chip A17 Pro, Teleobjetivo 5x.", price:1199, stock:10, img:"https://ishopmx.vtexassets.com/arquivos/ids/294992-800-auto?v=638558021511500000&width=800&height=auto&aspect=true" },
+        { id:202, cat:'Phone', name:"Samsung Galaxy S24 Ultra", desc:"Snapdragon 8 Gen 3, S-Pen integrado, IA generativa.", price:1299, stock:8, img:"https://www.celex.com/cdn/shop/files/Samsung-galaxy-s24ultra-negro-3.jpg?v=1706639091&width=560" },
+        { id:203, cat:'Phone', name:"Google Pixel 8 Pro", desc:"Tensor G3, La mejor cámara en Android, 7 años de soporte.", price:999, stock:12, img:"https://m.media-amazon.com/images/I/71XEjCc4yLL.jpg" },
+
+// Audio
+        { id:301, cat:'Audio', name:"Sony WH-1000XM5", desc:"Cancelación de ruido líder en la industria. 30h batería.", price:348, stock:15, img:"https://www.sony.com.mx/image/6145c1d32e6ac8e63a46c912dc33c5bb?fmt=pjpeg&wid=330&bgcolor=FFFFFF&bgc=FFFFFF" },
+        { id:302, cat:'Audio', name:"Bose QuietComfort Ultra", desc:"Audio espacial inmersivo. Comodidad legendaria.", price:429, stock:7, img:"https://ss630.liverpool.com.mx/xl/1184270281.jpg" },
+        { id:303, cat:'Audio', name:"Sennheiser Momentum 4", desc:"Sonido audiófilo, 60 horas de duración de batería.", price:299, stock:9, img:"https://www.e-piphany.co.za/cdn/shop/files/15_8d7cbd45-4853-4c7f-bab5-a6ba0647f7d4.png?v=1761556725" }
+    ];
+
+// Lógica de negocio
+    let users = [];
+    let curUser = null;
+    let cart = [];
+    let tmpProduct = null;
+    let curCaptcha = "";
+// Inicio
+    window.onload = () => {
+        drawHotPicks();
+        drawCatalog();
+        refreshCaptcha('cap-box-reg');
+    };
+
+// Navegación
+    function navigate(id) {
+        document.querySelectorAll('.view-frame').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.main-nav button').forEach(b => b.classList.remove('nav-active'));
+        
+        document.getElementById(id).classList.add('active');
+        document.getElementById('btn-' + id.split('-')[1]).classList.add('nav-active');
+
+        if(id === 'v-acc') refreshCartUI();
+    }
+
+// Renders
+    function drawHotPicks() {
+        const grid = document.getElementById('grid-hot');
+        grid.innerHTML = "";
+        
+// Items
+        for(let i=0; i<15; i++) {
+            const p = productDB[i % productDB.length];
+            grid.appendChild(createProductCard(p, i));
+        }
+    }
+
+    function drawCatalog() {
+        const selCat = document.getElementById('cat-selector').value;
+        const grid = document.getElementById('grid-cat');
+        grid.innerHTML = "";
+        
+        const filtered = productDB.filter(p => p.cat === selCat);
+// Mostrar 30 distintos (5x6)
+        for(let i=0; i<30; i++) {
+            const p = filtered[i % filtered.length];
+            grid.appendChild(createProductCard(p, i + 100));
+        }
+    }
+
+    function createProductCard(p, idx) {
+        const div = document.createElement('div');
+        div.className = "product-card";
+        div.onclick = () => openProductDetail(p);
+        div.innerHTML = `
+            <img src="${p.img}">
+            <h5>${p.name} - v${idx}</h5>
+            <div class="price">$${p.price.toFixed(2)}</div>
+        `;
+        return div;
+    }
+
+/* Lógica del carrito */
+    function openProductDetail(p) {
+        tmpProduct = p;
+        document.getElementById('md-img').src = p.img;
+        document.getElementById('md-title').innerText = p.name;
+        document.getElementById('md-desc').innerText = p.desc;
+        document.getElementById('md-stock').innerText = "Stock: " + p.stock + " Unidades";
+        document.getElementById('md-price').innerText = "$" + p.price.toFixed(2);
+        document.getElementById('md-qty').value = 1;
+        document.getElementById('m-detail').style.display = 'flex';
+    }
+
+    function execAddToCart() {
+        if(!curUser) {
+            alert("Acceso denegado: Inicie sesión para realizar pedidos.");
+            navigate('v-acc');
+            closeModal('m-detail');
+            return;
+        }
+
+        const qty = parseInt(document.getElementById('md-qty').value);
+        if(qty > tmpProduct.stock) {
+            alert("Error: No contamos con stock suficiente.");
+            return;
+        }
+
+        cart.push({
+            id: tmpProduct.id + Math.random(),
+            name: tmpProduct.name,
+            qty: qty,
+            price: tmpProduct.price,
+            subtotal: tmpProduct.price * qty
+        });
+
+        updateCartBadge();
+        closeModal('m-detail');
+        alert("¡Confirmado! Producto añadido a su solicitud.");
+    }
+
+    function refreshCartUI() {
+        if(!curUser) return;
+        const body = document.getElementById('cart-rows');
+        body.innerHTML = "";
+        let total = 0;
+
+        cart.forEach((item, index) => {
+            total += item.subtotal;
+            body.innerHTML += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.qty}</td>
+                    <td>$${item.subtotal.toFixed(2)}</td>
+                    <td><button onclick="remFromCart(${index})" style="color:red; background:none; border:none; cursor:pointer; font-weight:bold;">REMOVER</button></td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('total-lbl').innerText = "$" + total.toFixed(2);
+    }
+
+    function remFromCart(idx) {
+        cart.splice(idx, 1);
+        refreshCartUI();
+        updateCartBadge();
+    }
+
+    function updateCartBadge() {
+        document.getElementById('cart-lbl').innerText = cart.length;
+    }
+
+//Autenticación
+    function refreshCaptcha(id) {
+        curCaptcha = Math.random().toString(36).substring(2, 7).toUpperCase();
+        document.getElementById(id).innerText = curCaptcha;
+    }
+
+    function execRegister() {
+        const u = document.getElementById('re-user').value;
+        const p = document.getElementById('re-pass').value;
+        const m = document.getElementById('re-mail').value;
+        const z = document.getElementById('re-zip').value;
+        const r = document.getElementById('re-role').value;
+        const c = document.getElementById('re-cap').value;
+
+        const mailCheck = ["@gmail.com", "@outlook.com", "@yahoo.com", "@proton.com", "@hotmail.com"];
+        const validMail = mailCheck.some(domain => m.toLowerCase().endsWith(domain));
+
+        if(u.length < 3 || p.length < 8 || !validMail || z.length !== 5 || c !== curCaptcha) {
+            alert("⚠️ FALLA DE SEGURIDAD:\n- Contraseña mínima 8 caracteres.\n- Email corporativo válido.\n- ZIP de 5 dígitos.\n- Captcha correcto.");
+            refreshCaptcha('cap-box-reg');
+            return;
+        }
+
+        const newUser = { u, p, m, z, r };
+        users.push(newUser);
+        alert("¡Registro exitoso! Ya puede acceder.");
+        curUser = newUser;
+        updateDashboardUI();
+    }
+
+    function execLogin() {
+        const u = document.getElementById('in-user').value;
+        const p = document.getElementById('in-pass').value;
+        const found = users.find(x => x.u === u && x.p === p);
+
+        if(found) {
+            curUser = found;
+            updateDashboardUI();
+        } else {
+            alert("Credenciales inválidas o cuenta inexistente.");
+        }
+    }
+
+    function updateDashboardUI() {
+        document.getElementById('auth-ui').style.display = 'none';
+        document.getElementById('dash-ui').style.display = 'block';
+        document.getElementById('welcome-text').innerText = "Hola, " + curUser.u;
+        document.getElementById('role-text').innerText = "TIPO DE CUENTA: " + curUser.r.toUpperCase();
+        document.getElementById('usr-status').innerText = curUser.u + " (" + curUser.r + ")";
+        
+        document.getElementById('buyer-dash').style.display = curUser.r === 'Comprador' ? 'block' : 'none';
+        document.getElementById('seller-dash').style.display = curUser.r === 'Vendedor' ? 'block' : 'none';
+        refreshCartUI();
+    }
+
+    function execLogout() {
+        curUser = null;
+        cart = [];
+        updateCartBadge();
+        document.getElementById('auth-ui').style.display = 'grid';
+        document.getElementById('dash-ui').style.display = 'none';
+        document.getElementById('usr-status').innerText = "Invitado (Modo Lectura)";
+    }
+
+//Pagos
+    let currentPayMethod = 'card';
+
+    function setPayMethod(m) {
+        currentPayMethod = m;
+        document.querySelectorAll('.pay-nav-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('[id^="pay-f-"]').forEach(f => f.style.display = 'none');
+        document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+
+        document.getElementById('tab-' + m).classList.add('active');
+        document.getElementById('pay-f-' + m).style.display = 'block';
+    }
+
+    function validateAndPay() {
+        let valid = false;
+        document.querySelectorAll('.error-msg').forEach(e => e.style.display = 'none');
+
+        if(currentPayMethod === 'card') {
+            const num = document.getElementById('pc-num').value;
+            const exp = document.getElementById('pc-exp').value;
+            const cvv = document.getElementById('pc-cvv').value;
+            if(num.length === 16) {
+                if(exp.includes('/') && cvv.length === 3) valid = true;
+                else document.getElementById('err-card-data').style.display = 'block';
+            } else document.getElementById('err-card-num').style.display = 'block';
+        } 
+        else if(currentPayMethod === 'pp') {
+            const user = document.getElementById('pp-user').value;
+            const pass = document.getElementById('pp-pass').value;
+            if(user.includes('@') && pass.length > 4) valid = true;
+            else document.getElementById('err-pp').style.display = 'block';
+        }
+        else if(currentPayMethod === 'crypto') {
+            const wal = document.getElementById('cry-wallet').value;
+            const tx = document.getElementById('cry-tx').value;
+            if(wal.length > 10 && tx.length > 10) valid = true;
+            else document.getElementById('err-crypto').style.display = 'block';
+        }
+
+        if(valid) {
+            alert("🛡️ CherryShield: Transacción procesada con éxito.\nReferencia: CH-" + Math.floor(Math.random()*900000));
+            cart = [];
+            updateCartBadge();
+            refreshCartUI();
+            closeModal('m-pay');
+        }
+    }
+
+    function openPayFlow() {
+        if(cart.length === 0) return alert("El carrito se encuentra vacío.");
+        document.getElementById('m-pay').style.display = 'flex';
+    }
+
+// Borrado
+    function openDelMod() {
+        refreshCaptcha('cap-box-del');
+        document.getElementById('m-del').style.display = 'flex';
+    }
+
+    function execDeleteAccount() {
+        const p = document.getElementById('del-pass').value;
+        const c = document.getElementById('del-cap').value;
+
+        if(p === curUser.p && c === curCaptcha) {
+            users = users.filter(x => x.u !== curUser.u);
+            alert("Cuenta Cherry eliminada permanentemente.");
+            execLogout();
+            closeModal('m-del');
+        } else {
+            alert("Error: Contraseña o Captcha incorrecto.");
+            refreshCaptcha('cap-box-del');
+        }
+    }
+
+//Auxiliares
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function toggleDark() { document.body.classList.toggle('dark-mode'); }
+    function formatExpiry(i) {
+        let v = i.value.replace(/\D/g,'');
+        if(v.length > 2) v = v.substring(0,2) + '/' + v.substring(2,4);
+        i.value = v;
+    }
+</script>
+
+</body>
+</html>
